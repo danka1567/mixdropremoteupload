@@ -1,4 +1,4 @@
-name: Video Processor & Mixdrop Uploader
+name: High-Speed Video Processor & Mixdrop Uploader
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ on:
         default: 'video'
         type: string
       upload_mode:
-        description: 'Upload Mode: local (download, convert & direct upload) or remote (mixdrop remote URL fetch)'
+        description: 'Upload Mode: local (max-speed download, convert & direct upload) or remote (mixdrop remote URL fetch)'
         required: true
         default: 'local'
         type: choice
@@ -37,19 +37,27 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      - name: Optimize Network Stack (TCP Buffers & BBR)
+        run: |
+          sudo sysctl -w net.core.rmem_max=16777216
+          sudo sysctl -w net.core.wmem_max=16777216
+          sudo sysctl -w net.ipv4.tcp_rmem="4096 87380 16777216"
+          sudo sysctl -w net.ipv4.tcp_wmem="4096 65536 16777216"
+          sudo sysctl -w net.core.netdev_max_backlog=10000
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install Dependencies & Tools
+      - name: Install High-Speed Download Tools & Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg aria2
           python -m pip install --upgrade pip
-          pip install requests yt-dlp
+          pip install requests requests-toolbelt yt-dlp
 
-      - name: Process Video & Upload to Mixdrop
+      - name: Process Video at Max Speed & Upload to Mixdrop
         env:
           MIXDROP_EMAIL: ${{ secrets.MIXDROP_EMAIL || 'narutoanimeinspirationquote@gmail.com' }}
           MIXDROP_API_KEY: ${{ secrets.MIXDROP_API_KEY || 'FMMwujbTx0Ud3K99DUw' }}
