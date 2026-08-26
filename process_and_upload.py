@@ -4,8 +4,10 @@ import subprocess
 import time
 import requests
 
-EMAIL = os.getenv("MIXDROP_EMAIL")
-API_KEY = os.getenv("MIXDROP_API_KEY")
+# Hardcoded Credentials
+EMAIL = os.getenv("MIXDROP_EMAIL") or "narutoanimeinspirationquote@gmail.com"
+API_KEY = os.getenv("MIXDROP_API_KEY") or "FMMwujbTx0Ud3K99DUw"
+
 VIDEO_URL = os.getenv("VIDEO_URL")
 OUTPUT_NAME = os.getenv("OUTPUT_FILENAME") or "video"
 UPLOAD_MODE = os.getenv("UPLOAD_MODE", "local")
@@ -14,10 +16,6 @@ CUSTOM_HEADERS = os.getenv("CUSTOM_HEADERS", "")  # e.g., "Referer: https://exam
 
 BASE_API = "https://api.mixdrop.ag"
 UPLOAD_API = "https://ul.mixdrop.ag/api"
-
-if not EMAIL or not API_KEY:
-    print("❌ Error: MIXDROP_EMAIL and MIXDROP_API_KEY environment variables/secrets must be set.")
-    sys.exit(1)
 
 if not VIDEO_URL:
     print("❌ Error: VIDEO_URL input is required.")

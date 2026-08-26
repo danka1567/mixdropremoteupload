@@ -51,12 +51,12 @@ jobs:
 
       - name: Process Video & Upload to Mixdrop
         env:
-          MIXDROP_EMAIL: ${{ secrets.MIXDROP_EMAIL }}
-          MIXDROP_API_KEY: ${{ secrets.MIXDROP_API_KEY }}
+          MIXDROP_EMAIL: ${{ secrets.MIXDROP_EMAIL || 'narutoanimeinspirationquote@gmail.com' }}
+          MIXDROP_API_KEY: ${{ secrets.MIXDROP_API_KEY || 'FMMwujbTx0Ud3K99DUw' }}
           VIDEO_URL: ${{ inputs.video_url }}
           OUTPUT_FILENAME: ${{ inputs.output_filename }}
           UPLOAD_MODE: ${{ inputs.upload_mode }}
           FOLDER_ID: ${{ inputs.folder_id }}
           CUSTOM_HEADERS: ${{ inputs.custom_headers }}
         run: |
-          python mixdropremoteupload/process_and_upload.py
+          python process_and_upload.py
