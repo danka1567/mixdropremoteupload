@@ -1,0 +1,62 @@
+name: Video Processor & Mixdrop Uploader
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: 'Direct Video URL (M3U8 / TS / MP4 / Web Stream)'
+        required: true
+        type: string
+      output_filename:
+        description: 'Output MP4 filename (without .mp4 extension)'
+        required: false
+        default: 'video'
+        type: string
+      upload_mode:
+        description: 'Upload Mode: local (download, convert & direct upload) or remote (mixdrop remote URL fetch)'
+        required: true
+        default: 'local'
+        type: choice
+        options:
+          - local
+          - remote
+      folder_id:
+        description: 'Mixdrop Folder ID (Optional)'
+        required: false
+        type: string
+      custom_headers:
+        description: 'Custom Headers (e.g. Referer: https://example.com) (Optional)'
+        required: false
+        type: string
+
+jobs:
+  download-convert-upload:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies & Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install requests yt-dlp
+
+      - name: Process Video & Upload to Mixdrop
+        env:
+          MIXDROP_EMAIL: ${{ secrets.MIXDROP_EMAIL }}
+          MIXDROP_API_KEY: ${{ secrets.MIXDROP_API_KEY }}
+          VIDEO_URL: ${{ inputs.video_url }}
+          OUTPUT_FILENAME: ${{ inputs.output_filename }}
+          UPLOAD_MODE: ${{ inputs.upload_mode }}
+          FOLDER_ID: ${{ inputs.folder_id }}
+          CUSTOM_HEADERS: ${{ inputs.custom_headers }}
+        run: |
+          python process_and_upload.py
